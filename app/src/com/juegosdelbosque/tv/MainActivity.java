@@ -389,6 +389,16 @@ public class MainActivity extends Activity {
                 view.loadUrl(LOCAL_START);
             }
         }
+
+        @Override
+        public void onReceivedHttpError(WebView view, WebResourceRequest req, WebResourceResponse res) {
+            // La web publicada no está (404, se ha movido…): también a la copia de dentro.
+            if (req != null && req.isForMainFrame() && res != null && res.getStatusCode() >= 400 && !fellBack
+                    && !LOCAL_START.equals(startUrl) && req.getUrl() != null && !ASSET_HOST.equals(req.getUrl().getHost())) {
+                fellBack = true;
+                view.loadUrl(LOCAL_START);
+            }
+        }
     }
 
     static String mime(String p) { return ServidorMando.mime(p); }
