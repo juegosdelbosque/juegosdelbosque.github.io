@@ -1,8 +1,10 @@
 // Receptor del móvil-mando dentro de la propia web (sin servidor ni app): WebRTC con PeerJS.
-// La página del juego abre un "peer" con un ID corto; el QR lleva /movil/?p=ID y el móvil se conecta directo (misma wifi).
+// La página del juego abre un "peer" con un ID corto; el QR lleva /movil/?p=ID y el móvil se conecta directo.
+// No hace falta estar en la misma wifi: basta con que los dos tengan internet (STUN, y si no hay manera, el TURN de PeerJS).
 // El broker público de PeerJS solo hace de presentador: el mando va de punto a punto. Los mensajes son los de siempre:
 //   móvil -> juego: "p,botones,lx,ly,rx,ry" y "n,nombre"      juego -> móvil: "ok,N" y "v,ms"
-// En la app de la tele no hace nada (allí está window.NativePad).
+// En la app de la tele también funciona si la página viene de la web publicada (se suma a window.NativePad).
+// Con la copia de dentro de la APK no: el móvil no podría abrir esa dirección (allí está el servidor de la wifi).
 import './almacen.js';
 
 const CADUCA_MS = 1500;
@@ -97,10 +99,10 @@ export const MandoWeb = {
   /** Para explicar por qué no hay QR: 'localhost' | 'error' | 'conectando' | 'ok' */
   motivo: () => (estadoRed === 'listo' ? (url() ? 'ok' : 'localhost') : estadoRed),
   moviles: () => vivos(CADUCA_MS * 4).length,
-  /** Como NativePad.dispositivos(), solo móviles: "m1|Móvil 1|botones|lx|ly|rx|ry|0|0;" */
+  /** Como NativePad.dispositivos(), solo móviles: "w1|Móvil 1|botones|lx|ly|rx|ry|0|0;" */
   dispositivos: () => vivos(CADUCA_MS * 4).map((m) => {
     const f = Date.now() - m.ultimo < CADUCA_MS;
-    return `m${m.id}|${m.nombre}|${f ? m.mask : 0}|${f ? m.lx : 0}|${f ? m.ly : 0}|${f ? m.rx : 0}|${f ? m.ry : 0}|0|0;`;
+    return `w${m.id}|${m.nombre}|${f ? m.mask : 0}|${f ? m.lx : 0}|${f ? m.ly : 0}|${f ? m.rx : 0}|${f ? m.ry : 0}|0|0;`;
   }).join(''),
   /** Todos los móviles juntos (para los menús). */
   suma: () => {
@@ -115,7 +117,8 @@ export const MandoWeb = {
   },
 };
 
-if (!window.NativePad && !/^\/movil\//.test(location.pathname.replace(/^.*?(\/movil\/)/, '$1')) && /^https?:$/.test(location.protocol)
+const enCopiaDeLaApp = location.hostname === 'appassets.androidplatform.net';
+if (!enCopiaDeLaApp && !/^\/movil\//.test(location.pathname.replace(/^.*?(\/movil\/)/, '$1')) && /^https?:$/.test(location.protocol)
     && !new URLSearchParams(location.search).has('sinmovil')) {
   window.MandoWeb = MandoWeb;
   cargarPeerJS().then(() => abrir(idGuardado())).catch(() => { estadoRed = 'error'; });

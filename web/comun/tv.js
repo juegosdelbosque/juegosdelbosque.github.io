@@ -30,14 +30,17 @@ export function alPulsarAtras(fn) {
   window.onTvBack = () => { try { return !!fn(); } catch (e) { return false; } };
 }
 
-/** Vibra los móviles que se usan como mando. Con `dispositivo`, solo ese (p. ej. "m2"). */
+/** Vibra los móviles que se usan como mando. Con `dispositivo`, solo ese (p. ej. "m2" en la wifi de la app, "w2" por internet). */
 export function vibrar(ms, dispositivo) {
-  try {
-    const np = window.NativePad || window.MandoWeb;
-    if (!np) return;
-    if (dispositivo) { if (np.vibrarDisp && dispositivo[0] === 'm') np.vibrarDisp(dispositivo, ms); return; }
-    if (np.vibrar) np.vibrar(ms);
-  } catch (e) { /* nada */ }
+  for (const np of [window.NativePad, window.MandoWeb]) {
+    try {
+      if (!np) continue;
+      if (dispositivo) {
+        const suyo = dispositivo[0] === (np === window.MandoWeb ? 'w' : 'm');
+        if (suyo && np.vibrarDisp) np.vibrarDisp(dispositivo, ms);
+      } else if (np.vibrar) np.vibrar(ms);
+    } catch (e) { /* nada */ }
+  }
 }
 
 export const records = {

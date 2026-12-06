@@ -1,5 +1,6 @@
 // Mando unificado para todos los juegos.
-//  - En la app de la tele: lee window.NativePad (la app Android recoge el mando de Xbox y los móviles).
+//  - En la app de la tele: lee window.NativePad (la app Android recoge el mando de Xbox y los móviles de la wifi).
+//  - Móviles por internet (receptor.js, window.MandoWeb): se suman en la app y en el navegador.
 //  - En el navegador del PC o del móvil: Gamepad API estándar.
 //  - Siempre: teclado (y las flechas/OK del mando de la tele) y, en el móvil, los controles táctiles.
 //
@@ -255,7 +256,7 @@ class Entradas {
         this._poner('gp' + gp.index, 'mando', gp.id, b, gp.axes[0] || 0, gp.axes[1] || 0, gp.axes[2] || 0, gp.axes[3] || 0, vistos);
       }
     }
-    if (window.MandoWeb && !window.NativePad) {
+    if (window.MandoWeb) {   // móviles por internet (ids "w1"…; los de la wifi de la app son "m1"…)
       for (const parte of window.MandoWeb.dispositivos().split(';')) {
         if (!parte) continue;
         const c = parte.split('|');

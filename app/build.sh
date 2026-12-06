@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Construye la APK de "Juegos del bosque" sin Android Studio ni SDK.
+# Construye la APK de "Juegos de Vera" sin Android Studio ni SDK.
 # Solo necesita Java (JDK 17 o superior) e internet la primera vez (baja las herramientas de GitHub).
 #
 #   ./build.sh                                   -> juegos dentro de la APK (funciona sin internet)
@@ -24,7 +24,7 @@ PUBLICA=""; if [ "${1:-}" = "--publica" ]; then PUBLICA=1; shift; fi
 START_URL="${1:-}"
 VERSION_CODE="${VERSION_CODE:-$(date +%s | cut -c1-9)}"
 VERSION_NAME="${VERSION_NAME:-0.1}"
-NOMBRE_APP="Juegos del bosque"; PAQUETE=""; NOMBRE_APK="JuegosDelBosque"
+NOMBRE_APP="Juegos de Vera"; PAQUETE=""; NOMBRE_APK="JuegosDelBosque"
 [ -z "$PUBLICA" ] && [ -f "$APP_DIR/local.conf" ] && . "$APP_DIR/local.conf"
 
 APKTOOL_URL="https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar"
@@ -102,8 +102,8 @@ if [ -n "$PUBLICA" ]; then
 else
   cp -R "$WEB_DIR" "$OUT/assets/web"
 fi
-if [ "$NOMBRE_APP" != "Juegos del bosque" ]; then   # versión de casa: su nombre también en el menú
-  sed -i "s/Juegos del bosque/$NOMBRE_APP/g" "$OUT/assets/web/index.html" "$OUT/assets/web/manifest.webmanifest" "$OUT/assets/web/movil/index.html"
+if [ "$NOMBRE_APP" != "Juegos de Vera" ]; then   # versión de casa: su nombre también en el menú
+  sed -i "s/Juegos de Vera/$NOMBRE_APP/g" "$OUT/assets/web/index.html" "$OUT/assets/web/manifest.webmanifest" "$OUT/assets/web/movil/index.html"
 fi
 printf '%s\n' "$START_URL" > "$OUT/assets/start_url.txt"
 

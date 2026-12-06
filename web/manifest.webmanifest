@@ -1,6 +1,6 @@
 {
-  "name": "Juegos del bosque",
-  "short_name": "Juegos del bosque",
+  "name": "Juegos de Vera",
+  "short_name": "Juegos de Vera",
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "landscape",

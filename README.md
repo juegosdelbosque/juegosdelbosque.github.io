@@ -1,4 +1,4 @@
-# Juegos del bosque
+# Juegos de Vera
 
 Minijuegos de animales del bosque para jugar en la tele con mando (o con el móvil como mando), de uno a cuatro jugadores.
 
@@ -26,15 +26,24 @@ El mando de Xbox tiene que estar emparejado con el Chromecast (Ajustes → Mando
 
 ## Usar el móvil como mando
 
-La app de la tele levanta un pequeño servidor en tu wifi, en el puerto 8765.
+Abajo a la izquierda del menú sale un **QR**. Escanéalo con la cámara del móvil y se abre un mando con un stick a la izquierda, un stick de cámara deslizando a la derecha, los botones A, B, X e Y y el botón Menú. El móvil vibra al dar un toque al globo.
 
-1. Abre la app en la tele. Abajo a la izquierda del menú sale un **QR** con la dirección, del tipo `192.168.1.50:8765`.
-2. Escanéalo con la cámara del móvil. El móvil tiene que estar en la misma wifi.
-3. Se abre un mando con un stick a la izquierda, un stick de cámara deslizando a la derecha, los botones A, B, X e Y y el botón Menú. El móvil vibra al dar un toque al globo.
+- **Por internet (lo normal):** el QR lleva a la web publicada y el móvil se conecta a la tele con WebRTC (PeerJS). **No hace falta estar en la misma wifi**: basta con que la tele y el móvil tengan internet (el móvil puede ir con datos). Así funciona en el navegador y en la app si abre la web publicada. Usa el servidor público de PeerJS para presentarse y, si las redes no se ven directamente, su servidor TURN gratuito (algo más de retraso).
+- **Sin internet, en la app:** la app levanta un servidor en la wifi de casa (puerto 8765) y el QR lleva a una dirección del tipo `192.168.1.50:8765`. El móvil tiene que estar en esa wifi. Va por `http://`, así que el navegador no deja mantener la pantalla encendida.
 
-Puedes tener a la vez el mando de Xbox y uno o varios móviles: se suman. Si un móvil se bloquea, se ignora en segundo y medio para que no se quede un botón "pulsado".
+Puedes tener a la vez el mando de Xbox y uno o varios móviles: se suman. Si un móvil se bloquea, se ignora en segundo y medio para que no se quede un botón "pulsado". En iPhone no vibra. Cualquiera que tenga el QR puede abrir el mando.
 
-Limitaciones: la página va por `http://` en la red local, así que el navegador no deja mantener la pantalla encendida. En iPhone no vibra. Cualquiera que esté en tu wifi puede abrir el mando.
+## Jugar en una tele con Chromecast (sin instalar nada)
+
+1. En un móvil Android, abre la web y añádela a la pantalla de inicio (⋮ → Añadir a pantalla de inicio): así se abre a pantalla completa y en horizontal.
+2. Envía la pantalla del móvil al Chromecast: ajustes rápidos → «Enviar pantalla», o Google Home → el Chromecast → «Enviar mi pantalla». Ese móvil tiene que estar en la misma red que el Chromecast. (Con iPhone no se puede.)
+3. Juega con un mando Bluetooth emparejado con el móvil (los controles táctiles se esconden solos y vuelven al tocar la pantalla), con la pantalla táctil o con otros móviles por el QR (necesitan internet).
+
+El juego corre en el móvil y la tele solo muestra la imagen, con algo de retraso.
+
+## Jugar sin internet
+
+En la web publicada, **Ajustes → Sin internet: guardar** baja todos los juegos al navegador (unos 30 MB). A partir de ahí se abren sin conexión; si se publica una versión nueva, la opción pasa a «Sin internet: actualizar». La lista de archivos (`archivos.json`) la genera GitHub al publicar. Sin internet no se pueden conectar otros móviles como mando: el menú lo avisa.
 
 ## Controles
 
@@ -92,16 +101,16 @@ Pintabosque (`pintar/`), La despensa (`despensa/`) y Al redil (`redil/`) compart
 2. Reconstruye la app para que abra esa web: `cd app && ./build.sh https://TU_USUARIO.github.io/juegos-del-bosque/`
 3. A partir de ahí, cada cambio que subas a GitHub aparece en la tele al abrir la app. Si no hay internet, la app usa la copia de los juegos que lleva dentro.
 
-## Publicar con otro nombre en casa
+## Ajustes de casa
 
-`app/local.conf` (no se sube) puede definir `NOMBRE_APP`, `PAQUETE` y `NOMBRE_APK`, y lo que haya en `app/local/res/` sustituye a `app/res/` (por ejemplo, el cartel con el nombre). Así la app instalada en casa puede llamarse de otra forma y conservar su identificador, y lo publicado sigue siendo «Juegos del bosque». Para hacer un cartel con otro nombre: `web/_prueba/icono.html?banner&nombre=…`.
+`app/local.conf` (no se sube) puede definir `NOMBRE_APP`, `PAQUETE` y `NOMBRE_APK`, y lo que haya en `app/local/res/` sustituye a `app/res/` (por ejemplo, el cartel con el nombre). Así la app instalada en casa conserva su identificador (`com.andres.juegosvera`) y se actualiza encima de la que ya hay. Para hacer un cartel con otro nombre: `web/_prueba/icono.html?banner&nombre=…`.
 
 ## Publicar una versión de la APK
 
 ```bash
 cd app
 ./build.sh --publica https://andrescarballo.github.io/juegos-del-bosque/
-gh release create v0.1 build/JuegosDelBosque.apk --title "Juegos del bosque 0.1" --notes "Primera versión"
+gh release create v0.1 build/JuegosDelBosque.apk --title "Juegos de Vera 0.1" --notes "Primera versión"
 ```
 
 `--publica` mete en la APK solo lo que está guardado en git (sin páginas de prueba ni ajustes de casa) y la firma con `firma-publica.keystore`. Las versiones siguientes tienen que ir firmadas con esa misma firma: guárdala.

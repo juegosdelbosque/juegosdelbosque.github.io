@@ -72,7 +72,7 @@ function bucle(now) {
   $('rs').setAttribute('cx', 860 + pad.rx * 30); $('rs').setAttribute('cy', 500 + pad.ry * 30);
   $('ls').classList.toggle('on', pad.buttons[10]); $('rs').classList.toggle('on', pad.buttons[11]);
   $('lt').setAttribute('width', 200 * pad.lt); $('rt').setAttribute('width', 200 * pad.rt);
-  const nMoviles = window.NativePad && window.NativePad.moviles ? window.NativePad.moviles() : 0;
+  const nMoviles = [window.NativePad, window.MandoWeb].reduce((n, np) => n + (np && np.moviles ? np.moviles() : 0), 0);
   $('fuente').innerHTML = (nMoviles ? `📱 ${nMoviles} ${nMoviles === 1 ? 'móvil' : 'móviles'} como mando · ` : '') + (pad.connected
     ? `Mando leído desde <b>${FUENTE[pad.source]}</b>${pad.name ? ' · ' + pad.name : ''}`
     : (pad.source === 'tele' ? 'La app de la tele aún no ha visto el mando: <b>pulsa cualquier botón</b>' : 'No veo ningún mando: <b>pulsa un botón</b> (o usa el teclado)'));

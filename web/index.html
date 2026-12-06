@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#7fd0ff">
-<title>Juegos del bosque</title>
+<title>Juegos de Vera</title>
 <link rel="icon" href="comun/icono.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="comun/estilo.css">
@@ -94,7 +94,7 @@
 <body>
 <div class="escenario" id="esc">
   <canvas id="fondo" width="1920" height="1080"></canvas>
-  <h1><img src="comun/icono.png" alt=""><span id="nombreApp">Juegos del bosque</span></h1>
+  <h1><img src="comun/icono.png" alt=""><span id="nombreApp">Juegos de Vera</span></h1>
   <a id="ajustes" class="pastilla" href="ajustes/index.html"><span style="font-size:36px">⚙️</span>Ajustes</a>
   <div id="estado" class="pastilla"><i></i><span>Buscando mando…</span></div>
   <a id="fiesta" href="jugadores/index.html#fiesta">
@@ -110,7 +110,7 @@
   <div id="estante"></div>
   <div id="info"><span></span></div>
   <div id="pie">Elige con la cruceta y pulsa <span class="boton-a">A</span></div>
-  <div id="movil"><div id="qr"></div><div><b>Usa el móvil como mando</b><br><span id="qrN">Escanéalo con la cámara</span><br><code id="qrUrl"></code></div></div>
+  <div id="movil"><div id="qr"></div><div><b id="movilT">Usa el móvil como mando</b><br><span id="qrN">Escanéalo con la cámara</span><br><code id="qrUrl"></code></div></div>
 </div>
 
 <script type="module">
@@ -202,24 +202,45 @@ function pintarFondo(t, dt) {
   g.globalAlpha = 1;
 }
 
-// QR para usar el móvil como mando (solo dentro de la app de la tele, que hace de servidor en la wifi)
-const NP = window.NativePad || window.MandoWeb;   // app de la tele, o receptor WebRTC en la web
+// QR para usar el móvil como mando.
+//  - Por internet (receptor.js): vale desde cualquier red, en el navegador y en la app si la página viene de la web publicada.
+//  - En la app sin internet: el servidor que la app levanta en la wifi de casa (el móvil tiene que estar en esa wifi).
+const NATIVO = window.NativePad;
+const fuentes = () => [NATIVO, window.MandoWeb].filter(Boolean);
 let qrUrl = '';
 function pintarQR() {
   try {
-    const url = NP && NP.movilUrl ? String(NP.movilUrl() || '') : '';
     const panel = document.getElementById('movil');
-    if (!url) { panel.classList.remove('ver'); return; }
+    const web = window.MandoWeb;
+    const urlWeb = web && web.movilUrl ? String(web.movilUrl() || '') : '';
+    const urlNativa = NATIVO && NATIVO.movilUrl ? String(NATIVO.movilUrl() || '') : '';
+    const url = urlWeb || urlNativa;
+    const n = fuentes().reduce((t, np) => t + (np.moviles ? np.moviles() : 0), 0);
+    if (!url) {
+      // En el navegador y sin internet: no hay mando por móvil, pero sí este móvil o un mando Bluetooth
+      const sinRed = !NATIVO && (navigator.onLine === false || (web && web.motivo && web.motivo() === 'error'));
+      if (sinRed && !n) {
+        document.getElementById('qr').style.display = 'none';
+        document.getElementById('movilT').textContent = 'Sin internet';
+        document.getElementById('qrN').textContent = 'Juega con la pantalla o con un mando Bluetooth';
+        document.getElementById('qrUrl').textContent = 'Los otros móviles necesitan internet';
+        qrUrl = '';
+        panel.classList.add('ver');
+      } else panel.classList.remove('ver');
+      return;
+    }
     if (url !== qrUrl) {
       const q = qrcode(0, 'M');
       q.addData(url);
       q.make();
       document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      document.getElementById('qr').style.display = '';
+      document.getElementById('movilT').textContent = 'Usa el móvil como mando';
       document.getElementById('qrUrl').textContent = url.replace(/^https?:\/\//, '').replace(/\/movil\/.*$/, '').replace(/\/$/, '');
       qrUrl = url;
     }
-    const n = NP.moviles ? NP.moviles() : 0;
-    document.getElementById('qrN').textContent = n ? `${n} ${n === 1 ? 'móvil conectado' : 'móviles conectados'}` : 'Escanéalo con la cámara (misma wifi)';
+    document.getElementById('qrN').textContent = n ? `${n} ${n === 1 ? 'móvil conectado' : 'móviles conectados'}`
+      : 'Escanéalo con la cámara' + (urlWeb ? '' : ' (misma wifi)');
     panel.classList.add('ver');
   } catch (e) { /* sin QR, sin drama */ }
 }

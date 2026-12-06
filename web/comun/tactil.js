@@ -116,6 +116,17 @@ export function controlesTactiles({ camara = true, botones = [{ b: 'A', txt: 'A'
     }
     document.body.appendChild(capa);
 
+    // Con un mando Bluetooth conectado al móvil (p. ej. enviando la pantalla a la tele) los controles estorban:
+    // se esconden mientras no se toque la pantalla, y vuelven en cuanto alguien la toca.
+    let ultimoToque = performance.now();
+    addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { ultimoToque = performance.now(); capa.style.display = ''; } }, { capture: true, passive: true });
+    const hayMando = () => { try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].some((g) => g && g.connected); } catch (e) { return false; } };
+    setInterval(() => {
+      const esconder = hayMando() && performance.now() - ultimoToque > 4000 && stickId === null && camId === null;
+      capa.style.display = esconder ? 'none' : '';
+      if (esconder) { pad.v.lx = 0; pad.v.ly = 0; pad.v.mask = 0; }
+    }, 500);
+
     if (girar) {
       const g = document.createElement('div');
       g.className = 'gira activo';

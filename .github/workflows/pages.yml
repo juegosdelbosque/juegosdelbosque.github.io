@@ -22,6 +22,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Quitar las páginas de prueba
         run: rm -rf web/_prueba
+      - name: Lista de archivos para jugar sin internet (Ajustes → Guardar)
+        run: |
+          cd web
+          find . -type f -printf '%P\n' | sort | python3 -c 'import json,sys,os; print(json.dumps({"version": os.environ["GITHUB_SHA"][:12], "archivos": sys.stdin.read().splitlines()}))' > archivos.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
